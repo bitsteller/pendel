@@ -481,7 +481,7 @@ async function getData(from, direction, includeNextNextTrain = false) {
 */
 
 //Parse parameters from widget
-var from = "Nk";
+var from = "Nkc";
 var direction = "Nr";
 var onlyTrafficInfo = false;
 var useSchedule = false;
@@ -511,9 +511,9 @@ if (!useSchedule && (typeof args === "undefined" || args.widgetParameter == null
   //DEBUG: from Nr to Nk if clock is between 0:00 and 12:00 and from Nk to Nr if clock is between 12:00 and 24:00
   if (new Date().getHours() >= 0 && new Date().getHours() < 12) {
     from = "Nr";
-    direction = "Nk";
+    direction = "Nkc";
   } else {
-    from = "Nk";
+    from = "Nkc";
     direction = "Nr";
   }
 }
