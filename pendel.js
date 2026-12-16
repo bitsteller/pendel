@@ -699,16 +699,23 @@ async function createNextTrainWidget(data) {
   w.url = data.nextTrain.WebLink;
   w.backgroundColor = getColor("bg", data.status);
 
-
-  //Station name
-  if (!config.runsInAccessoryWidget && !(config.widgetFamily == "small" && data.nextTrain.Deviations.length > 0 && data.trafficInfo.length > 0)) {
-    let stationStack = w.addStack()
-    stationStack.addSpacer();
-    var maxLength = config.widgetFamily == "accessoryRectangular" ? 15 : 30;
-    let stationTxt = stationStack.addText(shortenString(data.nextTrain.DepartureStation, maxLength))
-    stationTxt.font = Font.regularRoundedSystemFont(12);
-    stationTxt.textColor = getColor("fg", data.status);
-    stationTxt.textOpacity = 0.5;
+  const timeToPlannedDeparture = data.nextTrain.PlannedDepartureTime - Date.now();
+  const canShowRefresh = !config.runsInAccessoryWidget && typeof w.addRefreshButton === "function";
+  const showRefresh = canShowRefresh && timeToPlannedDeparture > 0 && timeToPlannedDeparture < 20 * 60 * 1000;
+  const showStation = !config.runsInAccessoryWidget && !(config.widgetFamily == "small" && data.nextTrain.Deviations.length > 0 && data.trafficInfo.length > 0);
+  if (showStation || canShowRefresh) {
+    let header = w.addStack();
+    if (canShowRefresh) header.size = new Size(0, 32);
+    header.centerAlignContent();
+    if (showStation) {
+      let stationTxt = header.addText(shortenString(data.nextTrain.DepartureStation, 30));
+      stationTxt.font = Font.regularRoundedSystemFont(12);
+      stationTxt.textColor = getColor("fg", data.status);
+      stationTxt.textOpacity = 0.5;
+      if (canShowRefresh) stationTxt.lineLimit = 1;
+    }
+    header.addSpacer();
+    if (showRefresh) header.addRefreshButton("↻");
   }
 
   // Add spacer above content to center it vertically.
